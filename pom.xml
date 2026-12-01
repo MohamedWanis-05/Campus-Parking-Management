@@ -5,18 +5,18 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>edu.campus</groupId>
-    <artifactId>campus-facility-booking</artifactId>
+    <artifactId>campus-parking-management</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
-    <name>Campus Facility Booking</name>
-    <description>CSE336s Fall 2026 course project, Scenario D: Campus Facility Booking (JavaFX + design patterns)</description>
+    <name>Campus Parking Management</name>
+    <description>CSE336s Fall 2026 course project, Scenario C: Campus Parking Management (JavaFX + design patterns)</description>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.5</javafx.version>
         <junit.version>5.10.2</junit.version>
-        <main.class>edu.campus.booking.Main</main.class>
+        <main.class>edu.campus.parking.Main</main.class>
     </properties>
 
     <dependencies>

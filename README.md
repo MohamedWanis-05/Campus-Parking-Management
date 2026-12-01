@@ -1,48 +1,54 @@
-# Campus Facility Booking
+# Campus Parking Management
 
 CSE336s Software Design Patterns, Fall 2026 course project.
-**Scenario D: Campus Facility Booking.** A Java application for reserving shared campus facilities
-(study rooms, meeting rooms, computer labs and sports courts), with a JavaFX user interface.
+**Scenario C: Campus Parking Management.** A Java application for allocating campus parking spaces and managing
+short-term reservations, with a JavaFX user interface.
 
 | Item | Value |
 |------|-------|
 | Team ID | _TODO_ |
 | Members | _TODO (name, ID)_ |
-| Scenario | D: Campus Facility Booking |
+| Scenario | C: Campus Parking Management |
 | Java version | JDK 17 or newer (developed and tested with JDK 21) |
 | UI | JavaFX 21 (plus a scripted console demo) |
 | Build | Maven (opens directly in NetBeans) |
 
-![Facilities screen](docs/screenshots/facilities.png)
+![Spaces screen](docs/screenshots/spaces.png)
 
 ## Features
 
-* **Facilities** with ID, name, type, capacity and opening hours, divided into one-hour time slots.
-  Browse and search them by type and minimum capacity, see the free slots of any day, and create new facilities.
-* **Users** (students and staff) can be registered and listed.
-* **Bookings**: book a facility for a date and time range with a number of attendees, list all bookings or one
-  user's bookings, then check in, complete or cancel them. Cancelling or completing releases the slot.
-  The last create or cancel can be undone.
-* **Three interchangeable booking policies**, assignable per user category while the app is running:
+* **Parking zones and spaces** with ID, zone, category (standard, accessible, EV charging, motorcycle,
+  staff reserved) and reservable hours, divided into one-hour slots. Filter by zone and category, see which spaces
+  are available for a period, the capacity per zone and the free hours of a space, and create new spaces.
+* **Drivers and vehicles**: register drivers (student, staff, visitor, optional accessibility permit) and their
+  vehicles (car, electric car, motorcycle) by plate number.
+* **Reservations**: request a space for a vehicle and period (the fee is quoted before booking), list all
+  reservations or one driver's, mark the vehicle as arrived, complete (vehicle left) or cancel. Completing or
+  cancelling releases the space. The last reserve or cancel can be undone.
+* **Four interchangeable allocation and fee policies**, assignable per driver category while the app is running:
 
-  | Policy | Max duration | Max active bookings | Book ahead | Facility types |
-  |--------|--------------|---------------------|------------|----------------|
-  | Student standard (default for students) | 2 h | 2 | 7 days | all except meeting rooms |
-  | Staff priority (default for staff) | 4 h | 5 | 30 days | all |
-  | Exam period | 3 h | 1 | 3 days | study rooms and computer labs only |
+  | Policy | Staff-reserved spaces | Max duration | Max active | Book ahead | Fee |
+  |--------|-----------------------|--------------|------------|------------|-----|
+  | Staff (default for staff) | yes | 10 h | 2 | 14 days | free |
+  | Student (default for students) | no | 6 h | 1 | 7 days | 5 EGP/h (EV 8, motorcycle 2) |
+  | Visitor (default for visitors) | no | 3 h | 1 | 2 days | 15 EGP/h (EV 20) |
+  | Event day (switch on for any category) | no | 4 h | 1 | 1 day | flat 50 EGP |
 
-* **Independent reactions to booking events**: user notifications (inbox per user), an audit log, and an
-  occupancy monitor. The GUI also refreshes itself as an observer.
-* **Invalid operations are rejected with a clear message**: overlapping slots, double booking by the same user,
-  attendees above capacity, slots outside opening hours or in the past, policy violations, invalid status
-  changes (for example cancelling a checked-in booking or completing a completed one), duplicate users/facilities.
+* **Independent reactions to reservation events**: driver notifications (an inbox per driver), an audit log and an
+  occupancy monitor (active reservations, reserved hours and fees per zone). The GUI also refreshes itself as an
+  observer.
+* **Invalid operations are rejected with a clear message**: overlapping reservations for the same space, duplicate
+  requests, the same vehicle in two spaces at once, space/category violations (motorcycle in a car space, petrol car
+  in an EV space, accessible space without a permit, staff space for non-staff), periods outside reservable hours or
+  in the past, policy limits, invalid status changes (for example cancelling a parked vehicle's reservation), and
+  duplicate drivers, plates or spaces.
 
 ## How to run
 
 You need a JDK 17+ and Maven (NetBeans ships with Maven). Maven downloads JavaFX automatically.
 
 **NetBeans:** File → Open Project → select this folder (it is recognised as a Maven project) → Run.
-The main class is `edu.campus.booking.Main`.
+The main class is `edu.campus.parking.Main`.
 
 **Command line:**
 
@@ -52,76 +58,79 @@ mvn compile exec:java -Dexec.args=--console      # run the scripted console demo
 mvn test                                         # run the unit tests
 ```
 
-The app starts with sample data: 5 facilities (`SR-101`, `SR-102`, `MR-201`, `LAB-301`, `CT-01`) and 3 users
-(`U001` Mona Ahmed, student; `U002` Omar Khaled, student; `U003` Dr. Sara Hassan, staff).
-Everything is kept in memory.
+Sample data (in memory): 9 spaces in 3 zones (`A-01`, `A-02` standard, `A-03` accessible, `A-04` EV, `A-M1`
+motorcycle in Zone A; `B-01`, `B-02` in Zone B; staff spaces `S-01`, `S-02` in Zone S), and 4 drivers:
+`D001` Mona Ahmed (student, car `ABC-123`), `D002` Omar Khaled (student, motorcycle `MTR-77`),
+`D003` Dr. Sara Hassan (staff, permit, electric car `EV-900`), `D004` Youssef Ali (visitor, car `VIS-321`).
 
 ## Demonstration sequence
 
 The console demo (`--console`) performs exactly these steps and prints which pattern each one exercises.
-The same sequence can be done by hand in the GUI (tab names in brackets); "tomorrow" is the default date.
+The same sequence can be done by hand in the GUI (tab names in brackets). "Tomorrow" is the default date.
 
-1. **Create facilities and time slots** [Facilities]: sample data is loaded; optionally add a facility, e.g.
-   `SR-103`, Study Room C, capacity 4. Select Study Room A to see its free slots for tomorrow.
-2. **Book under the student policy** [New booking]: Mona, Study Room A, 10:00-12:00, 4 attendees → `B1001` confirmed.
-3. **Book under the staff policy** [New booking]: Dr. Sara, Meeting Room 1, 10:00-13:00, 8 attendees → `B1002`
-   confirmed (3 hours and a meeting room are allowed for staff).
-4. **Same request rejected under the student policy**: Omar, Meeting Room 1 → rejected (meeting rooms are for staff);
-   Omar, Study Room B 14:00-17:00 → rejected (students max 2 h).
-5. **Invalid requests**: Omar, Study Room A 11:00-12:00 → *time slot conflict* with `B1001`;
-   Omar, Study Room B with 8 attendees → *excessive capacity*; Mona repeats her booking → *duplicate request*.
-6. **Swap a policy at runtime** [Policies]: set the student policy to *Exam period*; now Omar's 3-hour Study Room B
-   booking (14:00-17:00) succeeds (`B1003`), but a second booking is rejected (max 1). Switch back to *Student standard*.
-7. **Cancel a booking and show the released slot** [Bookings]: select `B1001` → Cancel. Study Room A 10:00 and
-   11:00 appear again in the free slots.
-8. **Undo** [Bookings]: Undo last action → `B1001` is reinstated and the slots are taken again.
-9. **Lifecycle (State)** [Bookings]: check in `B1002`; try to cancel it → rejected; complete it; try to complete it
-   again → rejected. Cancel `B1003`; try to check it in → rejected.
-10. **List each user's bookings** [Bookings → Show: user].
-11. **Notifications, audit log and occupancy** [Activity]: choose a user to see their inbox; the audit log lists
-    every event including rejections; the occupancy monitor shows active bookings and booked hours per facility.
-12. **Command history** [Bookings, right panel].
+1. **Create spaces and drivers** [Spaces, Drivers & vehicles]: sample data is loaded; register Laila Mostafa (student)
+   with car `LMN-555`. The Spaces tab shows capacity per zone for tomorrow 10:00-11:00 (all free).
+2. **Reserve under the Student policy** [New reservation]: Mona, `ABC-123`, `A-01`, 09:00-12:00 → `R1001`, 15 EGP.
+3. **Staff and Visitor policies**: Dr. Sara reserves staff space `S-01` 08:00-17:00 → `R1002`, free.
+   Youssef (visitor) tries `S-02` → rejected (staff only); Youssef reserves `A-02` 10:00-12:00 → `R1003`, 30 EGP.
+   The same 2-hour space costs 10 EGP for a student, 30 for a visitor, 0 for staff.
+4. **Conflicting and invalid requests**: Laila `A-01` 10:00-11:00 → *overlapping reservation*; Mona repeats hers →
+   *duplicate request*; Omar's motorcycle in `B-01`, Laila's car in EV space `A-04`, Laila in accessible `A-03`
+   without a permit, Laila in staff space `S-02` → all rejected; Omar's motorcycle in `A-M1` → `R1004`.
+5. **Swap a policy at runtime** [Policies]: set Student drivers to *Event day*. Laila's 5-hour request on `B-01` is
+   rejected (max 4 h); 10:00-14:00 succeeds with the flat 50 EGP fee (`R1005`). Switch back to *Student*.
+6. **Cancel and verify released capacity** [Reservations, Spaces]: capacity for 10:00-11:00 is shown, cancel
+   `R1001`, `A-01` 09:00-11:00 is free again and Zone A has one more free space.
+7. **Undo** [Reservations]: Undo last action → `R1001` is reinstated and the hours are taken again.
+8. **Complete and invalid status changes (State)** [Reservations]: *Vehicle arrived* for `R1002`; *Cancel* → rejected
+   (vehicle is parked); *Vehicle left (complete)* → space `S-01` released; complete again → rejected.
+   Cancel `R1003`; *Vehicle arrived* on it → rejected.
+9. **Reservations per driver** [Reservations → Show: driver].
+10. **Notifications, audit log and occupancy** [Activity]: choose a driver to see their inbox; the audit log lists
+    every event including rejections; the occupancy monitor shows active reservations, hours and fees per zone.
+11. **Command history** [Reservations, right panel].
 
 ## Design patterns
 
-Six patterns are implemented and all are exercised by the running application (GUI and console demo).
+Six patterns, all exercised by the running application (GUI and console demo).
 
 | # | Pattern | Problem it solves here | Roles → classes |
 |---|---------|------------------------|-----------------|
-| 1 | **MVC** (compulsory) | Keep the business rules independent of JavaFX so they can be tested and reused by the console demo, and keep the UI free of logic. | **Model**: `model.*`, `service.BookingService`, reached through `facade.CampusBookingFacade`. **View**: `view.MainView` and its tab views (`FacilitiesView`, `BookingFormView`, `BookingsView`, `UsersView`, `PoliciesView`, `ActivityView`): layout only. **Controller**: `controller.MainController`: handles button actions, calls the model, updates the view. |
-| 2 | **Strategy** (compulsory) | Booking rules differ between user groups and periods (normal semester vs. exams) and must be changeable without editing the booking service or adding `if (category == …)` chains. | **Strategy**: `policy.BookingPolicy`. **Concrete strategies**: `StudentStandardPolicy`, `StaffPriorityPolicy`, `ExamPeriodPolicy`. **Context**: `BookingService.createBooking()` uses the policy that `PolicyRegistry` currently assigns to the user's category; the Policies tab swaps them at runtime. |
-| 3 | **Observer** (compulsory) | When a booking changes, several unrelated parts must react (notify the user, write the audit trail, update occupancy statistics, refresh the GUI). The booking service must not depend on any of them. | **Subject**: `event.BookingEventPublisher`. **Observer**: `event.BookingListener`. **Concrete observers**: `UserNotificationService`, `AuditLogger`, `OccupancyMonitor`, and `MainController` (refreshes the view). **Event**: `BookingEvent` (`CREATED`, `CHECKED_IN`, `COMPLETED`, `CANCELLED`, `REINSTATED`, `REJECTED`). |
-| 4 | **Command** | User operations need to be issued uniformly from the UI, recorded in a history and (for create/cancel) undone. | **Command**: `command.BookingCommand`. **Concrete commands**: `CreateBookingCommand`, `CancelBookingCommand`, `CheckInBookingCommand`, `CompleteBookingCommand`. **Invoker**: `CommandManager` (history and undo stack). **Receiver**: `BookingService`. **Client**: `CampusBookingFacade`. |
-| 5 | **State** | A booking's allowed operations depend on its status (a checked-in booking cannot be cancelled, a completed one cannot change, only a cancelled one can be reinstated). Without the pattern this becomes scattered `switch(status)` code. | **Context**: `model.Booking`. **State**: `model.state.BookingState`. **Concrete states**: `ConfirmedState`, `CheckedInState`, `CompletedState`, `CancelledState` (defaults that reject a transition live in `AbstractBookingState`). `holdsSlot()` tells the service whether the booking still blocks its slot. |
-| 6 | **Facade** | The presentation layer would otherwise have to create and wire repositories, policies, the publisher, observers, the service and commands itself. | **Facade**: `facade.CampusBookingFacade`. **Subsystem**: `BookingService`, the repositories, `PolicyRegistry`, `BookingEventPublisher` and its observers, `CommandManager` and the commands. Both `MainController` and `ConsoleDemo` use only the facade. |
+| 1 | **MVC** (compulsory) | Keep the parking rules independent of JavaFX so they can be tested and reused by the console demo, and keep the UI free of logic. | **Model**: `model.*`, `service.ParkingService`, reached through `facade.CampusParkingFacade`. **View**: `view.MainView` and its tab views (`SpacesView`, `ReservationFormView`, `ReservationsView`, `DriversView`, `PoliciesView`, `ActivityView`): layout only. **Controller**: `controller.MainController`: handles user actions, calls the model, updates the view. |
+| 2 | **Strategy** (compulsory) | Allocation and fee rules differ for staff, students and visitors, and change on event days. Coding them as `if (category == …)` inside the service would mean editing the service for each new rule set. | **Strategy**: `policy.ParkingPolicy` (`validate` + `calculateFee`). **Concrete strategies**: `StaffParkingPolicy`, `StudentParkingPolicy`, `VisitorParkingPolicy`, `EventDayPolicy`. **Context**: `ParkingService.reserve()` uses the policy that `PolicyRegistry` currently assigns to the driver's category; the Policies tab swaps them at runtime. |
+| 3 | **Observer** (compulsory) | When a reservation changes, several unrelated parts react (notify the driver, write the audit trail, update occupancy, refresh the GUI). The service must not depend on any of them. | **Subject**: `event.ParkingEventPublisher`. **Observer**: `event.ParkingListener`. **Concrete observers**: `DriverNotificationService`, `AuditLogger`, `OccupancyMonitor`, and `MainController`. **Event**: `ParkingEvent` (`RESERVED`, `CHECKED_IN`, `COMPLETED`, `CANCELLED`, `REINSTATED`, `REJECTED`). |
+| 4 | **Command** | Operations must be issued uniformly from the UI, recorded in a history, and (reserve/cancel) undone. | **Command**: `command.ParkingCommand`. **Concrete commands**: `ReserveSpaceCommand`, `CancelReservationCommand`, `CheckInCommand`, `CompleteReservationCommand`. **Invoker**: `CommandManager` (history + undo stack). **Receiver**: `ParkingService`. **Client**: `CampusParkingFacade`. |
+| 5 | **State** | Allowed operations depend on the reservation status (a parked vehicle's reservation cannot be cancelled, a completed one cannot change, only a cancelled one can be reinstated), and so does whether the space is still held. | **Context**: `model.Reservation`. **State**: `model.state.ReservationState`. **Concrete states**: `ConfirmedState`, `ParkedState`, `CompletedState`, `CancelledState` (default rejections in `AbstractReservationState`). `holdsSpace()` tells the service whether the space is still blocked. |
+| 6 | **Facade** | The presentation layer would otherwise create and wire repositories, policies, the publisher and observers, the service and the commands itself. | **Facade**: `facade.CampusParkingFacade`. **Subsystem**: `ParkingService`, repositories, `PolicyRegistry`, `ParkingEventPublisher` + observers, `CommandManager` + commands. `MainController` and `ConsoleDemo` use only the facade. |
 
 Breadth condition: Command and State are both from the required list; Facade is the third additional pattern.
 
-### How the patterns work together (booking a slot)
+### How the patterns work together (reserving a space)
 
 ```mermaid
 sequenceDiagram
-    actor U as User
-    participant V as BookingFormView
+    actor U as Driver
+    participant V as ReservationFormView
     participant C as MainController
-    participant F as CampusBookingFacade
+    participant F as CampusParkingFacade
     participant CM as CommandManager
-    participant Cmd as CreateBookingCommand
-    participant S as BookingService
-    participant P as BookingPolicy
-    participant Pub as BookingEventPublisher
+    participant Cmd as ReserveSpaceCommand
+    participant S as ParkingService
+    participant P as ParkingPolicy
+    participant Pub as ParkingEventPublisher
     participant O as Observers
-    U->>V: click "Book"
+    U->>V: click "Reserve"
     V->>C: onAction
-    C->>F: book(user, facility, date, start, end, attendees)
-    F->>CM: execute(new CreateBookingCommand(...))
+    C->>F: reserve(driver, plate, space, date, start, end)
+    F->>CM: execute(new ReserveSpaceCommand(...))
     CM->>Cmd: execute()
-    Cmd->>S: createBooking(request)
-    S->>S: common rules (conflict, capacity, hours)
-    S->>P: validate(user, facility, slot, activeBookings, today)
-    S->>S: new Booking (state = CONFIRMED)
-    S->>Pub: publish(CREATED)
-    Pub->>O: onBookingEvent() (notifications, audit, occupancy, controller)
+    Cmd->>S: reserve(request)
+    S->>S: common rules (overlap, vehicle/space category, permit, hours)
+    S->>P: validate(driver, vehicle, space, slot, active, today)
+    S->>P: calculateFee(space, slot)
+    S->>S: new Reservation (state = CONFIRMED)
+    S->>Pub: publish(RESERVED)
+    Pub->>O: onParkingEvent() (notifications, audit, occupancy, controller)
     CM->>CM: push on undo stack, add to history
     C->>V: show status / refresh tables
 ```
@@ -138,35 +147,42 @@ classDiagram
     class MainController {
         <<Controller>>
         +initialize()
-        +onBookingEvent(event)
+        +onParkingEvent(event)
     }
-    class CampusBookingFacade {
+    class CampusParkingFacade {
         <<Facade>>
-        +book(...) Booking
+        +reserve(...) Reservation
         +cancel(id)
         +checkIn(id)
         +complete(id)
         +undoLast()
-        +freeSlots(facilityId, date)
+        +availableSpaces(date, start, end)
         +assignPolicy(category, name)
     }
     MainController --> MainView : updates
-    MainController --> CampusBookingFacade : calls
-    MainController ..|> BookingListener
+    MainController --> CampusParkingFacade : calls
+    MainController ..|> ParkingListener
 
-    class User {
+    class Driver {
         -String id
         -String name
-        -UserCategory category
+        -DriverCategory category
+        -boolean accessibilityPermit
+        +vehicle(plate) Vehicle
     }
-    class Facility {
+    class Vehicle {
+        -String plate
+        -VehicleType type
+    }
+    class ParkingSpace {
         -String id
-        -String name
-        -FacilityType type
-        -int capacity
-        -LocalTime openingTime
-        -LocalTime closingTime
+        -String zone
+        -SpaceCategory category
         +dailySlots(date) List~TimeSlot~
+    }
+    class SpaceCategory {
+        <<enumeration>>
+        +accepts(VehicleType) boolean
     }
     class TimeSlot {
         -LocalDate date
@@ -174,66 +190,71 @@ classDiagram
         -LocalTime end
         +overlaps(other) boolean
     }
-    class Booking {
+    class Reservation {
         <<State context>>
         -String id
-        -int attendees
+        -int fee
         +checkIn()
         +complete()
         +cancel()
         +reinstate()
         +isActive() boolean
     }
-    Booking --> User
-    Booking --> Facility
-    Booking --> TimeSlot
-    Booking --> BookingState : state
+    Driver "1" o-- "*" Vehicle
+    ParkingSpace --> SpaceCategory
+    Reservation --> Driver
+    Reservation --> Vehicle
+    Reservation --> ParkingSpace
+    Reservation --> TimeSlot
+    Reservation --> ReservationState : state
 
-    class BookingState {
+    class ReservationState {
         <<interface>>
-        +checkIn(booking)
-        +complete(booking)
-        +cancel(booking)
-        +reinstate(booking)
-        +holdsSlot() boolean
+        +checkIn(r)
+        +complete(r)
+        +cancel(r)
+        +reinstate(r)
+        +holdsSpace() boolean
     }
-    class AbstractBookingState {
+    class AbstractReservationState {
         <<abstract>>
     }
-    AbstractBookingState ..|> BookingState
-    ConfirmedState --|> AbstractBookingState
-    CheckedInState --|> AbstractBookingState
-    CompletedState --|> AbstractBookingState
-    CancelledState --|> AbstractBookingState
+    AbstractReservationState ..|> ReservationState
+    ConfirmedState --|> AbstractReservationState
+    ParkedState --|> AbstractReservationState
+    CompletedState --|> AbstractReservationState
+    CancelledState --|> AbstractReservationState
 
-    class BookingPolicy {
+    class ParkingPolicy {
         <<interface>>
-        +validate(user, facility, slot, active, today)
+        +validate(driver, vehicle, space, slot, active, today)
+        +calculateFee(space, slot) int
     }
-    StudentStandardPolicy ..|> BookingPolicy
-    StaffPriorityPolicy ..|> BookingPolicy
-    ExamPeriodPolicy ..|> BookingPolicy
+    StaffParkingPolicy ..|> ParkingPolicy
+    StudentParkingPolicy ..|> ParkingPolicy
+    VisitorParkingPolicy ..|> ParkingPolicy
+    EventDayPolicy ..|> ParkingPolicy
     class PolicyRegistry {
         +assign(category, name)
-        +policyFor(category) BookingPolicy
+        +policyFor(category) ParkingPolicy
     }
-    PolicyRegistry o--> BookingPolicy
+    PolicyRegistry o--> ParkingPolicy
 
-    class BookingEventPublisher {
+    class ParkingEventPublisher {
         <<Subject>>
         +subscribe(listener)
         +publish(event)
     }
-    class BookingListener {
+    class ParkingListener {
         <<interface>>
-        +onBookingEvent(event)
+        +onParkingEvent(event)
     }
-    BookingEventPublisher o--> BookingListener
-    UserNotificationService ..|> BookingListener
-    AuditLogger ..|> BookingListener
-    OccupancyMonitor ..|> BookingListener
+    ParkingEventPublisher o--> ParkingListener
+    DriverNotificationService ..|> ParkingListener
+    AuditLogger ..|> ParkingListener
+    OccupancyMonitor ..|> ParkingListener
 
-    class BookingCommand {
+    class ParkingCommand {
         <<interface>>
         +execute()
         +undo()
@@ -244,76 +265,77 @@ classDiagram
         +execute(command)
         +undo()
     }
-    CreateBookingCommand ..|> BookingCommand
-    CancelBookingCommand ..|> BookingCommand
-    CheckInBookingCommand ..|> BookingCommand
-    CompleteBookingCommand ..|> BookingCommand
-    CommandManager o--> BookingCommand
-    BookingCommand --> BookingService : receiver
+    ReserveSpaceCommand ..|> ParkingCommand
+    CancelReservationCommand ..|> ParkingCommand
+    CheckInCommand ..|> ParkingCommand
+    CompleteReservationCommand ..|> ParkingCommand
+    CommandManager o--> ParkingCommand
+    ParkingCommand --> ParkingService : receiver
 
-    class BookingService {
+    class ParkingService {
         <<Model>>
-        +createBooking(request) Booking
+        +reserve(request) Reservation
         +cancel(id)
         +complete(id)
         +checkIn(id)
         +reinstate(id)
-        +freeSlots(facilityId, date)
+        +availableSpaces(period)
+        +freeSlots(spaceId, date)
     }
-    BookingService --> PolicyRegistry : strategy context
-    BookingService --> BookingEventPublisher : publishes
-    BookingService --> BookingRepository
-    BookingService --> FacilityRepository
-    BookingService --> UserRepository
-    BookingService ..> Booking : creates
+    ParkingService --> PolicyRegistry : strategy context
+    ParkingService --> ParkingEventPublisher : publishes
+    ParkingService --> ReservationRepository
+    ParkingService --> SpaceRepository
+    ParkingService --> DriverRepository
+    ParkingService ..> Reservation : creates
 
-    CampusBookingFacade --> BookingService
-    CampusBookingFacade --> CommandManager
-    CampusBookingFacade --> PolicyRegistry
-    CampusBookingFacade --> BookingEventPublisher
+    CampusParkingFacade --> ParkingService
+    CampusParkingFacade --> CommandManager
+    CampusParkingFacade --> PolicyRegistry
+    CampusParkingFacade --> ParkingEventPublisher
 ```
 
-Booking state machine:
+Reservation state machine:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> CONFIRMED : create
-    CONFIRMED --> CHECKED_IN : checkIn
+    [*] --> CONFIRMED : reserve
+    CONFIRMED --> PARKED : checkIn (vehicle arrived)
     CONFIRMED --> COMPLETED : complete
     CONFIRMED --> CANCELLED : cancel
-    CHECKED_IN --> COMPLETED : complete
+    PARKED --> COMPLETED : complete (vehicle left)
     CANCELLED --> CONFIRMED : reinstate (undo)
     COMPLETED --> [*]
 ```
 
 ## SOLID in this design
 
-* **Single responsibility**: views only lay out controls, the controller only translates UI events, `BookingService`
-  holds the rules that apply to everybody, each policy holds one rule set, each observer has one reaction,
-  repositories only store data.
-* **Open/closed**: a new policy, observer, command or booking state is a new class; `BookingService` and the
-  controller do not change.
-* **Liskov substitution**: any `BookingPolicy`, `BookingListener`, `BookingCommand` or `BookingState`
+* **Single responsibility**: views only lay out controls, the controller only translates UI events, `ParkingService`
+  holds the rules common to everybody, each policy holds one rule set, each observer has one reaction, repositories
+  only store data.
+* **Open/closed**: a new policy, observer, command or reservation state is a new class; the service and the controller
+  do not change.
+* **Liskov substitution**: any `ParkingPolicy`, `ParkingListener`, `ParkingCommand` or `ReservationState`
   implementation can replace another without the caller noticing.
-* **Interface segregation**: small, focused interfaces (`BookingListener` has one method, `BookingPolicy` two queries
-  and one check).
-* **Dependency inversion**: `BookingService` depends on the `BookingPolicy` and publisher abstractions and receives
-  its collaborators (including a `Clock`, which makes the tests deterministic) through its constructor.
+* **Interface segregation**: small, focused interfaces (`ParkingListener` has one method; `ParkingPolicy` has
+  allocation and fee operations only).
+* **Dependency inversion**: `ParkingService` depends on the `ParkingPolicy` and publisher abstractions and receives its
+  collaborators (including a `Clock`, which makes the tests deterministic) through its constructor.
 
 ## Project structure
 
 ```
-src/main/java/edu/campus/booking/
+src/main/java/edu/campus/parking/
 ├── Main.java                 entry point (GUI, or --console demo)
-├── app/                      FacilityBookingApp (JavaFX), SampleData, ConsoleDemo
-├── model/                    User, Facility, TimeSlot, Booking, BookingRequest, enums, BookingException
-│   └── state/                State pattern: BookingState + 4 concrete states
-├── policy/                   Strategy pattern: BookingPolicy + 3 policies, PolicyRegistry
+├── app/                      ParkingApp (JavaFX), SampleData, ConsoleDemo
+├── model/                    Driver, Vehicle, ParkingSpace, TimeSlot, Reservation, enums, ParkingException
+│   └── state/                State pattern: ReservationState + 4 concrete states
+├── policy/                   Strategy pattern: ParkingPolicy + 4 policies, PolicyRegistry
 ├── event/                    Observer pattern: publisher, listener, event, 3 observers
 ├── command/                  Command pattern: 4 commands, CommandManager
-├── service/                  BookingService (core business rules)
+├── service/                  ParkingService (core business rules)
 ├── repository/               in-memory repositories
-├── facade/                   CampusBookingFacade
+├── facade/                   CampusParkingFacade
 ├── controller/               MainController (MVC controller)
 └── view/                     JavaFX views (MVC view)
 src/test/java/                JUnit 5 tests covering all six patterns
