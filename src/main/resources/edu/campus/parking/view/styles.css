@@ -1,0 +1,61 @@
+.root {
+    -fx-font-size: 13px;
+    -fx-background-color: #f4f6f9;
+}
+.header {
+    -fx-background-color: linear-gradient(to right, #1f4e79, #2e75b6);
+    -fx-padding: 14 18 14 18;
+}
+.app-title {
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+.app-subtitle {
+    -fx-text-fill: #dbe8f5;
+}
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #dde3ea;
+    -fx-border-radius: 6;
+}
+.section-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1f4e79;
+}
+.toolbar {
+    -fx-alignment: center-left;
+}
+.hint {
+    -fx-text-fill: #5a6573;
+}
+.button.primary {
+    -fx-background-color: #2e75b6;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.button.danger {
+    -fx-text-fill: #b00020;
+}
+.status-bar {
+    -fx-padding: 6 12 6 12;
+    -fx-background-color: #e9edf2;
+    -fx-border-color: #d0d7df transparent transparent transparent;
+}
+.status-ok {
+    -fx-text-fill: #1b7a2f;
+    -fx-font-weight: bold;
+}
+.status-error {
+    -fx-text-fill: #b00020;
+    -fx-font-weight: bold;
+}
+.mono {
+    -fx-font-family: 'monospace';
+}
+.label.fee {
+    -fx-text-fill: #1f4e79;
+    -fx-font-weight: bold;
+}
