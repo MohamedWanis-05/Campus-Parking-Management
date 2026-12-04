@@ -6,8 +6,8 @@ short-term reservations, with a JavaFX user interface.
 
 | Item | Value |
 |------|-------|
-| Team ID | _TODO_ |
-| Members | _TODO (name, ID)_ |
+| Members | Mohamed Mahmoud Nasr 2300927
+|
 | Scenario | C: Campus Parking Management |
 | Java version | JDK 17 or newer (developed and tested with JDK 21) |
 | UI | JavaFX 21 (plus a scripted console demo) |
