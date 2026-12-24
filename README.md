@@ -6,7 +6,6 @@ A Java desktop application for allocating campus parking spaces and managing sho
 |---|---|
 | Course | CSE336s Software Design Patterns, Fall 2026 |
 | Scenario | C: Campus Parking Management |
-| Team ID | `[TEAM ID]` |
 | Members | Mohamed Mahmoud Nasr (2300927), Wessam Ayman (2300627), Omar Ahmed Mohamed (2300164), Yahia Mohamed Nabil (2300644), Ziad Moried Mohamed (2300135) |
  
 ![Spaces tab](docs/screenshots/spaces.png)
